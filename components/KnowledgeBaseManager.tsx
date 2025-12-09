@@ -5,10 +5,17 @@
 */
 
 import React, { useState, useRef } from 'react';
-import { Plus, Trash2, ChevronDown, X, FileText, Link as LinkIcon, Upload, File as FileIcon, Youtube, Video, Network, BarChart, PanelLeftClose, Blocks, Mail, Calendar, MessageSquare, Github, Check, Database, LogOut, User } from 'lucide-react';
+import { Plus, Trash2, ChevronDown, X, Link as LinkIcon, Upload, File as FileIcon, Youtube, Video, Network, BarChart, PanelLeftClose, Blocks, Mail, Calendar, MessageSquare, Github, Check, Database, LogOut, User } from 'lucide-react';
 import { KnowledgeGroup, UploadedFile, IntegrationId } from '../types';
 import IntegrationAuthModal from './IntegrationAuthModal';
-import { User as SupabaseUser } from '@supabase/supabase-js';
+
+interface SimpleUser {
+    email?: string;
+    user_metadata?: {
+        full_name?: string;
+        avatar_url?: string;
+    }
+}
 
 interface KnowledgeBaseManagerProps {
   urls: string[];
@@ -31,7 +38,7 @@ interface KnowledgeBaseManagerProps {
   onGenerateMindmap: () => void;
   onGenerateVisualization: () => void;
   onCloseSidebar?: () => void;
-  user?: SupabaseUser;
+  user?: SimpleUser;
   onSignOut?: () => void;
 }
 
@@ -548,17 +555,19 @@ const KnowledgeBaseManager: React.FC<KnowledgeBaseManagerProps> = ({
                         <div className="w-8 h-8 rounded-full bg-[#333] flex items-center justify-center text-[#888]"><User size={14} /></div>
                     )}
                     <div className="flex flex-col min-w-0">
-                        <span className="text-xs font-semibold text-white truncate">{user.user_metadata?.full_name || user.email}</span>
+                        <span className="text-xs font-semibold text-white truncate">{user.user_metadata?.full_name || 'User'}</span>
                         <span className="text-[10px] text-[#666] truncate">{user.email}</span>
                     </div>
                 </div>
-                <button 
-                    onClick={onSignOut}
-                    title="Sign Out"
-                    className="p-1.5 text-[#666] hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
-                >
-                    <LogOut size={16} />
-                </button>
+                {onSignOut && (
+                  <button 
+                      onClick={onSignOut}
+                      title="Sign Out"
+                      className="p-1.5 text-[#666] hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                  >
+                      <LogOut size={16} />
+                  </button>
+                )}
             </div>
         )}
 

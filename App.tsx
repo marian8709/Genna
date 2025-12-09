@@ -11,9 +11,6 @@ import KnowledgeBaseManager from './components/KnowledgeBaseManager';
 import ChatInterface from './components/ChatInterface';
 import CanvasView from './components/CanvasView';
 import BackgroundEffect from './components/BackgroundEffect';
-import AuthLogin from './components/AuthLogin';
-import { supabase } from './services/supabaseClient';
-import { Session } from '@supabase/supabase-js';
 
 const GEMINI_DOCS_URLS = [
   "https://ai.google.dev/gemini-api/docs",
@@ -55,11 +52,16 @@ const INITIAL_GROUPS: KnowledgeGroup[] = [
   },
 ];
 
-const App: React.FC = () => {
-  // Auth State
-  const [session, setSession] = useState<Session | null>(null);
-  const [isAuthLoading, setIsAuthLoading] = useState(true);
+// Mock User for UI display
+const DEMO_USER = {
+  email: 'user@genna.ai',
+  user_metadata: {
+    full_name: 'Guest User',
+    avatar_url: '' 
+  }
+};
 
+const App: React.FC = () => {
   const [knowledgeGroups, setKnowledgeGroups] = useState<KnowledgeGroup[]>(INITIAL_GROUPS);
   const [activeGroupId, setActiveGroupId] = useState<string>(INITIAL_GROUPS[0].id);
   
@@ -77,22 +79,6 @@ const App: React.FC = () => {
   const [initialQuerySuggestions, setInitialQuerySuggestions] = useState<string[]>([]);
 
   const activeGroup = knowledgeGroups.find(g => g.id === activeGroupId) || knowledgeGroups[0];
-
-  // Auth Effect
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setIsAuthLoading(false);
-    });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
 
   useEffect(() => {
     const fetchSuggestions = async () => {
@@ -253,19 +239,6 @@ const App: React.FC = () => {
     handleSendMessage(`Analyze the quantitative data available in the "${activeGroup.name}" knowledge base. Generate a self-contained HTML DATA VISUALIZATION (e.g., Bar Chart, Line Chart, Pie Chart) using Chart.js or D3.js to represent the most significant insights found.`);
   };
 
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-  };
-
-  // Render Login if not authenticated
-  if (isAuthLoading) {
-     return <div className="h-screen bg-[#050505] flex items-center justify-center text-[#79B8FF]">Loading...</div>;
-  }
-
-  if (!session) {
-    return <AuthLogin />;
-  }
-
   return (
     <div className="flex h-screen overflow-hidden relative font-sans text-gray-100">
       
@@ -312,8 +285,7 @@ const App: React.FC = () => {
                 setIsSidebarOpen(false);
                 setIsDesktopSidebarOpen(false);
              }}
-             user={session.user}
-             onSignOut={handleSignOut}
+             user={DEMO_USER}
            />
         </div>
       </aside>
